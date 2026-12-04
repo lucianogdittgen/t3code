@@ -343,6 +343,7 @@ import { ThreadTimeline } from "./chat/ThreadTimeline";
 import { NativeChildWorkDialog } from "./chat/NativeChildWorkDialog";
 import { ProviderSubagentBar } from "./chat/ProviderSubagentBar";
 import { getTriggerDisplayModelName } from "./chat/providerIconUtils";
+import { ComposerStatusLine } from "./chat/ComposerStatusLine";
 import { resolveScrollToEndClearance } from "./composerFooterLayout";
 import { ChatHeader } from "./chat/ChatHeader";
 import { useSideChat } from "./chat/useSideChat";
@@ -2058,6 +2059,24 @@ export default function ChatView(props: ChatViewProps) {
   const providerSubagentModelLabel = providerSubagentCatalogModel
     ? getTriggerDisplayModelName(providerSubagentCatalogModel, selectedProviderEntry?.driverKind)
     : formatModelSlugName(activeThread?.modelSelection.model ?? "");
+  const statusLineCatalogModel = activeUsageModel
+    ? providerSubagentModels.find(
+        (model) =>
+          model.slug ===
+          (selectedProviderEntry
+            ? resolveSelectableModel(
+                selectedProviderEntry.driverKind,
+                activeUsageModel,
+                providerSubagentModels,
+              )
+            : activeUsageModel),
+      )
+    : undefined;
+  const statusLineModelLabel = statusLineCatalogModel
+    ? getTriggerDisplayModelName(statusLineCatalogModel, selectedProviderEntry?.driverKind)
+    : activeUsageModel
+      ? formatModelSlugName(activeUsageModel)
+      : null;
   const providerSubagentEffortLabel =
     activeThread === undefined
       ? null
@@ -4298,6 +4317,14 @@ export default function ChatView(props: ChatViewProps) {
                                       })}
                                 />
                               </div>
+                            )}
+                            {embedded ? null : (
+                              <ComposerStatusLine
+                                modelLabel={statusLineModelLabel}
+                                cwd={gitStatusCwd}
+                                branch={gitStatusQuery.data?.refName ?? null}
+                                contextWindow={activeContextWindow}
+                              />
                             )}
                           </div>
                         </div>
